@@ -1,0 +1,9 @@
+# Data Pribadi Instagram (JANGAN pernah diunggah ke GitHub/Publik!)
+*.zip
+instagram-*.zip
+
+# Environment & Sistem
+.env
+.env.local
+.DS_Store
+Thumbs.db

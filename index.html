@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>InstaTrack — Cek Unfollowers & Analisis Instagram Tanpa Login</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- JSZip (Untuk membaca file .ZIP langsung dari Instagram di browser) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <!-- Chart.js (Untuk Grafik Pertumbuhan Followers) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-pink-500 selection:text-white">
+
+    <!-- ================= NAVBAR ================= -->
+    <header class="sticky top-0 z-30 backdrop-blur-lg bg-slate-950/85 border-b border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-ig-gradient flex items-center justify-center shadow-lg shadow-pink-500/20 font-extrabold text-white text-lg">
+                    IT
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-extrabold text-lg sm:text-xl tracking-tight text-white">
+                            Insta<span class="text-ig-gradient">Track</span>
+                        </h1>
+                        <span class="hidden sm:inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                            🔒 100% Tanpa Login & Privasi Aman
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 hidden sm:block">Deteksi Unfollowers, Mutual, Pending Request & Statistik Akun</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button id="btnToggleTheme" onclick="toggleTheme()" title="Ganti Mode Siang / Malam" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-semibold text-slate-200 transition flex items-center gap-1.5">
+                    <span id="themeIcon">☀️</span>
+                    <span id="themeLabel" class="hidden sm:inline">Mode Siang</span>
+                </button>
+                <button id="btnOpenGuide" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-semibold text-slate-200 transition flex items-center gap-1.5">
+                    <span>📖</span>
+                    <span>Panduan Download</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ================= MAIN CONTENT ================= -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8">
+
+        <!-- ================= TAMPILAN AWAL: UPLOAD FILE / DATA (SEPERTI AWAL) ================= -->
+        <section id="heroUploadSection" class="space-y-10">
+            <div class="text-center max-w-3xl mx-auto space-y-4">
+                <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">
+                    Siapa yang <span class="text-ig-gradient">Tidak Follback</span> & Baru Saja Unfollow Anda?
+                </h2>
+            </div>
+
+            <!-- DROPZONE CARD -->
+            <div class="max-w-3xl mx-auto">
+                <div id="dropzone" class="rounded-3xl border-2 border-dashed border-slate-700 hover:border-pink-500/60 bg-slate-900/60 p-8 sm:p-12 text-center transition-all duration-200 relative overflow-hidden">
+                    <!-- Input File (.zip, .json) -->
+                    <input type="file" id="fileInput" multiple accept=".zip,.json" class="hidden" />
+                    <!-- Input Tambah/Gabung File (di Dashboard) -->
+                    <input type="file" id="mergeFileInput" multiple accept=".zip,.json" class="hidden" />
+
+                    <div class="w-16 h-16 rounded-2xl bg-ig-gradient mx-auto flex items-center justify-center text-3xl shadow-xl shadow-pink-500/20 mb-5">
+                        📂
+                    </div>
+
+                    <h3 class="text-lg sm:text-xl font-bold text-white mb-6">
+                        Tarik & Lepas File .ZIP atau File JSON Instagram di Sini
+                    </h3>
+
+                    <div class="flex items-center justify-center">
+                        <label for="fileInput" class="cursor-pointer px-6 py-3.5 rounded-xl bg-ig-gradient hover:opacity-95 text-white font-bold text-sm sm:text-base shadow-lg shadow-pink-500/25 transition flex items-center gap-2">
+                            <span>📦</span>
+                            <span>Pilih File JSON</span>
+                        </label>
+                    </div>
+
+                    <!-- Tautan ke Panduan Download Lengkap -->
+                    <p class="mt-5 text-xs sm:text-sm text-slate-400">
+                        Belum punya file JSON dari Instagram?
+                        <button type="button" onclick="document.getElementById('btnOpenGuide').click()" class="text-pink-400 hover:text-pink-300 font-semibold hover:underline transition">
+                            Lihat Panduan Cara Download Data IG →
+                        </button>
+                    </p>
+
+                    <!-- Status Riwayat LocalStorage -->
+                    <p id="savedHistoryInfoHero" class="text-xs text-slate-400 mt-5 pt-4 border-t border-slate-800/80"></p>
+
+                    <!-- Loading State -->
+                    <div id="uploadLoading" class="hidden mt-5 p-4 rounded-xl bg-slate-800/90 border border-slate-700 text-sm text-pink-300 font-medium animate-pulse-soft">
+                        ⏳ <span id="uploadLoadingText">Sedang mengekstrak dan menganalisis data ribuan akun... Mohon tunggu sebentar.</span>
+                    </div>
+
+                    <!-- Error State -->
+                    <div id="uploadError" class="hidden mt-5 p-4 rounded-xl bg-rose-950/70 border border-rose-500/40 text-left">
+                        <p class="text-xs font-bold text-rose-300 uppercase tracking-wider mb-1">Gagal Memproses File</p>
+                        <p id="uploadErrorText" class="text-xs sm:text-sm text-rose-200"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KEUNGGULAN FITUR -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5 max-w-5xl mx-auto pt-2">
+                <div class="p-5 rounded-2xl bg-slate-900/50 border border-slate-800">
+                    <div class="text-2xl mb-2">🛡️</div>
+                    <h4 class="font-bold text-white text-sm sm:text-base mb-1">Anti Banned & Phishing</h4>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        Aplikasi pihak ketiga yang meminta login Instagram berisiko membuat akun Anda terkunci atau terkena <em>shadowban</em>. Metode file export ini 100% aman.
+                    </p>
+                </div>
+                <div class="p-5 rounded-2xl bg-slate-900/50 border border-slate-800">
+                    <div class="text-2xl mb-2">🕵️</div>
+                    <h4 class="font-bold text-white text-sm sm:text-base mb-1">Deteksi Siapa yang Baru Unfollow</h4>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        Simpan <em>snapshot</em> hasil cek hari ini di browser. Saat Anda mengunggah file baru bulan depan, sistem otomatis mendeteksi siapa yang baru saja unfollow Anda!
+                    </p>
+                </div>
+                <div class="p-5 rounded-2xl bg-slate-900/50 border border-slate-800">
+                    <div class="text-2xl mb-2">⭐</div>
+                    <h4 class="font-bold text-white text-sm sm:text-base mb-1">Whitelist & Checklist Unfollow</h4>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        Masukkan akun artis/brand ke <em>Whitelist</em> agar tidak memenuhi daftar Tidak Follback, dan tandai akun yang sudah selesai Anda unfollow.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAMPILAN DASHBOARD SETELAH UPLOAD FILE / DATA ================= -->
+        <section id="dashboardSection" class="hidden space-y-6">
+
+            <!-- TOP ACTION BAR -->
+            <div class="flex flex-wrap items-center justify-between gap-4 p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
+                <div class="flex items-center gap-2.5 flex-wrap">
+                    <span id="statusCompleteBadge" class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-bold">
+                        ✓ Analisis Selesai
+                    </span>
+                    <span id="demoModeBadge" class="hidden px-3 py-1 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-bold">
+                        Mode Simulasi (Demo)
+                    </span>
+                    <span id="dateRangeInfoBadge" class="hidden text-xs text-slate-400"></span>
+                </div>
+
+                <div class="flex items-center gap-2 flex-wrap">
+                    <button onclick="openWrappedModal()" class="px-3.5 py-2 rounded-xl bg-ig-gradient hover:opacity-95 text-white text-xs sm:text-sm font-bold shadow-md shadow-pink-500/20 transition flex items-center gap-1.5">
+                        <span>🏆</span>
+                        <span>Kartu Wrapped</span>
+                    </button>
+                    <label for="mergeFileInput" title="Tambahkan file lain (misal following.json atau followers_2.json) untuk digabungkan"
+                           class="cursor-pointer px-3.5 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-200 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+                        <span>➕</span>
+                        <span>Tambah / Gabung File</span>
+                    </label>
+                    <button id="btnSaveSnapshot" class="px-3.5 py-2 rounded-xl bg-pink-600/20 hover:bg-pink-600/30 border border-pink-500/40 text-pink-200 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+                        <span>💾</span>
+                        <span>Simpan Snapshot</span>
+                    </button>
+                    <button id="btnCopyUsernames" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+                        <span>📋</span>
+                        <span>Salin Username</span>
+                    </button>
+                    <button id="btnExportCsv" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+                        <span>📥</span>
+                        <span>Export CSV</span>
+                    </button>
+                    <button id="btnResetData" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-rose-950/60 border border-slate-700 hover:border-rose-500/40 text-slate-300 hover:text-rose-200 text-xs sm:text-sm font-semibold transition">
+                        🔄 Ganti File
+                    </button>
+                </div>
+            </div>
+
+            <!-- DIAGNOSTICS WARNINGS (HANYA MUNCUL JIKA FILE KURANG) -->
+            <div id="diagnosticsWarningsContainer" class="hidden space-y-2"></div>
+
+            <!-- SUMMARY STAT CARDS (KOMPAK & RAPI) -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+                <div class="px-3.5 py-2.5 rounded-xl bg-slate-900/75 border border-slate-800 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <p class="text-[11px] text-slate-400 font-medium truncate">Total Pengikut</p>
+                        <p id="statFollowers" class="text-lg sm:text-xl font-extrabold text-white leading-tight mt-0.5">0</p>
+                    </div>
+                    <span class="text-base opacity-80 shrink-0">👥</span>
+                </div>
+
+                <div class="px-3.5 py-2.5 rounded-xl bg-slate-900/75 border border-slate-800 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <p class="text-[11px] text-slate-400 font-medium truncate">Total Mengikuti</p>
+                        <p id="statFollowing" class="text-lg sm:text-xl font-extrabold text-white leading-tight mt-0.5">0</p>
+                    </div>
+                    <span class="text-base opacity-80 shrink-0">➡️</span>
+                </div>
+
+                <div class="px-3.5 py-2.5 rounded-xl bg-rose-950/30 border border-rose-500/30 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <p class="text-[11px] text-rose-300 font-medium truncate">Not Following Back</p>
+                        <p id="statNotFollback" class="text-lg sm:text-xl font-extrabold text-rose-400 leading-tight mt-0.5">0</p>
+                    </div>
+                    <span class="text-base opacity-80 shrink-0">🚫</span>
+                </div>
+
+                <div class="px-3.5 py-2.5 rounded-xl bg-sky-950/25 border border-sky-500/30 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <p class="text-[11px] text-sky-300 font-medium truncate">Belum Follback</p>
+                        <p id="statFansCard" class="text-lg sm:text-xl font-extrabold text-sky-400 leading-tight mt-0.5">0</p>
+                    </div>
+                    <span class="text-base opacity-80 shrink-0">🙌</span>
+                </div>
+
+                <div class="px-3.5 py-2.5 rounded-xl bg-emerald-950/25 border border-emerald-500/30 flex items-center justify-between gap-2 col-span-2 sm:col-span-1">
+                    <div class="min-w-0">
+                        <p class="text-[11px] text-emerald-300 font-medium truncate">Mutual Friends</p>
+                        <p id="statMutuals" class="text-lg sm:text-xl font-extrabold text-emerald-400 leading-tight mt-0.5">0</p>
+                    </div>
+                    <span class="text-base opacity-80 shrink-0">🤝</span>
+                </div>
+            </div>
+
+            <!-- ================= LAYOUT UTAMA DASHBOARD: KIRI = 6 MENU FITUR (5 DETEKSI + 1 PANDUAN), KANAN = ISI FITUR ================= -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                <!-- KOLOM SEBELAH KIRI (4 KOLOM): 6 MENU FITUR (5 FITUR DETEKSI UTAMA + 1 FITUR PANDUAN) -->
+                <aside class="lg:col-span-4 space-y-4 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto lg:pr-1 overscroll-contain">
+                    <div class="p-5 rounded-2xl bg-slate-900/85 border border-slate-800 shadow-lg space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                            <div>
+                                <h3 class="text-sm sm:text-base font-extrabold text-white uppercase tracking-wider">
+                                    🎯 Menu Fitur Utama
+                                </h3>
+                                <p class="text-[11px] text-slate-400 mt-0.5">5 Fitur Deteksi & 1 Fitur Panduan</p>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-full bg-pink-500/15 border border-pink-500/30 text-pink-300 text-[11px] font-bold">
+                                6 Fitur
+                            </span>
+                        </div>
+
+                        <!-- DAFTAR 6 FITUR DI SEBELAH KIRI -->
+                        <div class="flex flex-col gap-2">
+                            <!-- 1. Not Following Back -->
+                            <button data-tab="not_following_back" class="tab-btn active w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm font-bold text-slate-200 flex items-center justify-between gap-2 text-left">
+                                <span class="flex items-center gap-2.5">
+                                    <span>🚫</span>
+                                    <span>1. Not Following Back</span>
+                                </span>
+                                <span id="badgeNotFollback" class="px-2.5 py-0.5 rounded-full bg-black/30 text-xs">0</span>
+                            </button>
+
+                            <!-- 2. Fans / Belum Anda Follback -->
+                            <button data-tab="fans" class="tab-btn w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm font-bold text-slate-200 flex items-center justify-between gap-2 text-left">
+                                <span class="flex items-center gap-2.5">
+                                    <span>🙌</span>
+                                    <span>2. Fans / Belum Anda Follback</span>
+                                </span>
+                                <span id="badgeFans" class="px-2.5 py-0.5 rounded-full bg-black/30 text-xs">0</span>
+                            </button>
+
+                            <!-- 3. Mutual Friends -->
+                            <button data-tab="mutuals" class="tab-btn w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm font-bold text-slate-200 flex items-center justify-between gap-2 text-left">
+                                <span class="flex items-center gap-2.5">
+                                    <span>🤝</span>
+                                    <span>3. Mutual Friends</span>
+                                </span>
+                                <span id="badgeMutuals" class="px-2.5 py-0.5 rounded-full bg-black/30 text-xs">0</span>
+                            </button>
+
+                            <!-- 4. Pending Follow Requests -->
+                            <button data-tab="pending" class="tab-btn w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm font-bold text-slate-200 flex items-center justify-between gap-2 text-left">
+                                <span class="flex items-center gap-2.5">
+                                    <span>⏳</span>
+                                    <span>4. Pending Follow Requests</span>
+                                </span>
+                                <span id="badgePending" class="px-2.5 py-0.5 rounded-full bg-black/30 text-xs">0</span>
+                            </button>
+
+                            <!-- 5. Recent Unfollowers -->
+                            <button data-tab="recent_unfollowers" class="tab-btn w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm font-bold text-slate-200 flex items-center justify-between gap-2 text-left">
+                                <span class="flex items-center gap-2.5">
+                                    <span>📉</span>
+                                    <span>5. Recent Unfollowers</span>
+                                </span>
+                                <span id="badgeRecentUnfollow" class="px-2.5 py-0.5 rounded-full bg-black/30 text-xs">0</span>
+                            </button>
+
+                            <!-- 6. Fitur Panduan (Arti 5 Fitur) -->
+                            <button data-tab="feature_guide" class="tab-btn w-full px-4 py-3 rounded-xl bg-slate-950 border border-pink-500/30 text-xs sm:text-sm font-bold text-pink-200 flex items-center justify-between gap-2 text-left">
+                                <span class="flex items-center gap-2.5">
+                                    <span>📘</span>
+                                    <span>6. Fitur Panduan (Arti 5 Fitur)</span>
+                                </span>
+                                <span class="px-2 py-0.5 rounded-full bg-pink-500/20 text-[10px] text-pink-300">Info</span>
+                            </button>
+                        </div>
+
+                        <!-- Menu Tambahan (Statistik & Whitelist) -->
+                        <div class="pt-3 border-t border-slate-800">
+                            <p class="text-[11px] text-slate-400 font-semibold mb-2">Fitur Pendukung Lainnya:</p>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button data-tab="insights" class="tab-btn px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 flex items-center justify-center gap-1.5">
+                                    <span>📊</span>
+                                    <span>Statistik</span>
+                                </button>
+                                <button data-tab="whitelist" class="tab-btn px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-bold text-slate-300 flex items-center justify-center gap-1.5">
+                                    <span>★</span>
+                                    <span>Whitelist</span>
+                                    <span id="badgeWhitelist" class="px-1.5 py-0.5 rounded-full bg-black/30 text-[10px]">0</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- KOLOM SEBELAH KANAN (8 KOLOM): ISI DARI FITUR YANG DIPILIH -->
+                <div class="lg:col-span-8 space-y-4">
+
+                    <!-- PANEL FITUR KE-6: PANDUAN ARTI DARI 5 FITUR DETEKSI -->
+                    <div id="featureGuidePanel" class="hidden p-6 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-5">
+                        <div class="border-b border-slate-800 pb-4">
+                            <span class="text-xs font-bold uppercase tracking-wider text-pink-400">Fitur Ke-6 • Panduan Pengguna</span>
+                            <h3 class="text-lg sm:text-xl font-extrabold text-white mt-1">
+                                📘 Panduan & Arti dari 5 Fitur Deteksi Utama
+                            </h3>
+                            <p class="text-xs sm:text-sm text-slate-400 mt-1">
+                                Penjelasan lengkap mengenai fungsi dan arti dari masing-masing fitur deteksi di sebelah kiri. Klik tombol <strong>"Buka Fitur Ini"</strong> pada kartu mana pun untuk langsung melihat datanya:
+                            </p>
+                        </div>
+
+                        <div class="space-y-3.5">
+                            <!-- Arti Fitur 1 -->
+                            <div class="p-4 rounded-2xl bg-slate-950/90 border border-rose-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                <div class="space-y-1">
+                                    <h4 class="font-bold text-rose-400 text-sm sm:text-base">1. 🚫 Not Following Back (Tidak Follback)</h4>
+                                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                                        Menampilkan daftar akun Instagram yang <strong>Anda ikuti (following)</strong>, tetapi mereka <strong>tidak mengikuti Anda balik</strong>. Cocok untuk mengecek siapa saja yang tidak <em>follback</em> agar bisa Anda <em>unfollow</em> atau masukkan ke <em>Whitelist (★)</em> jika akun tersebut adalah akun artis/publik.
+                                    </p>
+                                </div>
+                                <button onclick="switchTab('not_following_back')" class="shrink-0 px-4 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-200 text-xs font-bold transition">
+                                    Buka Fitur Ini →
+                                </button>
+                            </div>
+
+                            <!-- Arti Fitur 2 -->
+                            <div class="p-4 rounded-2xl bg-slate-950/90 border border-sky-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                <div class="space-y-1">
+                                    <h4 class="font-bold text-sky-400 text-sm sm:text-base">2. 🙌 Fans / Belum Anda Follback</h4>
+                                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                                        Menampilkan daftar akun yang <strong>sudah mengikuti Anda (followers)</strong>, tetapi <strong>belum Anda ikuti balik</strong>. Sangat berguna untuk mengecek apabila ada teman atau kenalan yang sudah mem-<em>follow</em> Anda namun lupa belum Anda <em>follback</em>.
+                                    </p>
+                                </div>
+                                <button onclick="switchTab('fans')" class="shrink-0 px-4 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-200 text-xs font-bold transition">
+                                    Buka Fitur Ini →
+                                </button>
+                            </div>
+
+                            <!-- Arti Fitur 3 -->
+                            <div class="p-4 rounded-2xl bg-slate-950/90 border border-emerald-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                <div class="space-y-1">
+                                    <h4 class="font-bold text-emerald-400 text-sm sm:text-base">3. 🤝 Mutual Friends (Saling Mengikuti)</h4>
+                                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                                        Menampilkan daftar akun yang memiliki relasi dua arah dengan Anda: <strong>Anda mengikuti mereka, dan mereka juga mengikuti Anda kembali</strong>.
+                                    </p>
+                                </div>
+                                <button onclick="switchTab('mutuals')" class="shrink-0 px-4 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-200 text-xs font-bold transition">
+                                    Buka Fitur Ini →
+                                </button>
+                            </div>
+
+                            <!-- Arti Fitur 4 -->
+                            <div class="p-4 rounded-2xl bg-slate-950/90 border border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                <div class="space-y-1">
+                                    <h4 class="font-bold text-amber-400 text-sm sm:text-base">4. ⏳ Pending Follow Requests (Permintaan Menggantung)</h4>
+                                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                                        Menampilkan daftar akun berstatus <em>Private</em> (digembok) yang sudah pernah Anda minta untuk ikuti (<em>Requested</em>), namun <strong>sampai saat ini belum diterima/dikonfirmasi</strong> oleh pemilik akun tersebut.
+                                    </p>
+                                </div>
+                                <button onclick="switchTab('pending')" class="shrink-0 px-4 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 text-xs font-bold transition">
+                                    Buka Fitur Ini →
+                                </button>
+                            </div>
+
+                            <!-- Arti Fitur 5 -->
+                            <div class="p-4 rounded-2xl bg-slate-950/90 border border-pink-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                <div class="space-y-1">
+                                    <h4 class="font-bold text-pink-400 text-sm sm:text-base">5. 📉 Recent Unfollowers (Baru Saja Unfollow)</h4>
+                                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                                        Menampilkan daftar akun yang <strong>baru saja berhenti mengikuti (unfollow) Anda</strong> dengan membandingkan data pengecekan saat ini terhadap <em>Snapshot Riwayat</em> yang pernah Anda simpan sebelumnya di browser.
+                                    </p>
+                                </div>
+                                <button onclick="switchTab('recent_unfollowers')" class="shrink-0 px-4 py-2 rounded-xl bg-pink-500/20 hover:bg-pink-500/30 border border-pink-500/40 text-pink-200 text-xs font-bold transition">
+                                    Buka Fitur Ini →
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BANNER KHUSUS PERBANDINGAN RIWAYAT (TAB RECENT UNFOLLOWERS) -->
+                    <div id="historyComparisonBanner" class="hidden p-5 rounded-2xl bg-slate-900/90 border border-pink-500/30 space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <h4 class="font-bold text-white text-sm sm:text-base flex items-center gap-2">
+                                    <span>🕒 Perbandingan Riwayat Snapshot (Recent Unfollowers)</span>
+                                </h4>
+                                <p id="snapshotComparisonSummary" class="text-xs sm:text-sm text-slate-300 mt-1"></p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <select id="snapshotSelect" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm text-slate-200 focus:outline-none focus:border-pink-500"></select>
+                                <button onclick="handleDeleteSelectedSnapshot()" title="Hapus snapshot ini" class="p-2 rounded-xl bg-slate-800 hover:bg-rose-900/60 text-slate-300 hover:text-rose-200 border border-slate-700 text-xs">
+                                    🗑️
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Box Followers Baru Terdeteksi -->
+                        <div id="newFollowersDetectedBox" class="hidden pt-3 border-t border-slate-800">
+                            <p class="text-xs font-semibold text-emerald-400 mb-2">🎉 Followers Baru Sejak Snapshot Ini:</p>
+                            <div id="newFollowersBadgeList" class="flex flex-wrap gap-1.5"></div>
+                        </div>
+                    </div>
+
+                    <!-- PANEL DAFTAR AKUN -->
+                    <div id="userListContainerPanel" class="space-y-4">
+
+                        <!-- BANNER KETERANGAN FAKTA IG & AKUN NONAKTIF -->
+                        <div id="tabFactExplanationBanner" class="hidden p-4 rounded-2xl bg-slate-900/85 border border-pink-500/30 text-xs sm:text-sm text-slate-200 leading-relaxed"></div>
+
+                        <!-- FILTER & SEARCH BAR -->
+                        <div class="p-4 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-3">
+                            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                                <!-- Search Input -->
+                                <div class="relative flex-1">
+                                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm">🔍</span>
+                                    <input type="text" id="searchInput" placeholder="Cari username Instagram..."
+                                           class="w-full pl-9 pr-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700/80 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-pink-500" />
+                                </div>
+
+                                <!-- Sort Dropdown -->
+                                <div class="flex items-center gap-2">
+                                    <label for="sortSelect" class="text-xs text-slate-400 shrink-0">Urutkan:</label>
+                                    <select id="sortSelect" class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700/80 text-xs sm:text-sm text-slate-200 focus:outline-none focus:border-pink-500">
+                                        <option value="newest">Terbaru</option>
+                                        <option value="oldest">Terlama</option>
+                                        <option value="az">Username (A - Z)</option>
+                                        <option value="za">Username (Z - A)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Quick Checkboxes untuk Tab Not Following Back -->
+                            <div id="notFollbackQuickFilters" class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-800/80 text-xs text-slate-300">
+                                <div class="flex flex-wrap items-center gap-4">
+                                    <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                                        <input type="checkbox" id="toggleHideWhitelist" checked class="rounded bg-slate-950 border-slate-700 text-pink-500 focus:ring-0" />
+                                        <span>Sembunyikan akun Whitelist (★)</span>
+                                    </label>
+                                    <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                                        <input type="checkbox" id="toggleHideUnfollowed" class="rounded bg-slate-950 border-slate-700 text-pink-500 focus:ring-0" />
+                                        <span>Sembunyikan yang sudah ditandai selesai (✓)</span>
+                                    </label>
+                                </div>
+
+                                <div class="flex items-center gap-2">
+                                    <span id="unfollowedCounterText" class="text-slate-400">0 ditandai selesai</span>
+                                    <button onclick="handleClearUnfollowedMarks()" class="text-pink-400 hover:underline font-medium">Reset Tanda</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- HEADER JUMLAH AKUN -->
+                        <div class="flex items-center justify-between px-1">
+                            <h3 id="currentTabCountLabel" class="text-sm font-bold text-slate-300">Daftar Akun</h3>
+                            <p class="text-xs text-slate-400">Klik <strong>★</strong> untuk Whitelist, <strong>✓</strong> jika sudah di-unfollow</p>
+                        </div>
+
+                        <!-- GRID KARTU PENGGUNA (KOTAK RAPI) -->
+                        <div id="userGrid" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3"></div>
+
+                        <!-- EMPTY STATE -->
+                        <div id="emptyState" class="hidden py-14 px-4 text-center rounded-2xl bg-slate-900/40 border border-slate-800/80">
+                            <div class="text-4xl mb-3">✨</div>
+                            <h4 id="emptyStateTitle" class="text-base font-bold text-white mb-1">Tidak Ada Data</h4>
+                            <p id="emptyStateDesc" class="text-xs sm:text-sm text-slate-400 max-w-md mx-auto"></p>
+                        </div>
+
+                        <!-- LOAD MORE BUTTON -->
+                        <div id="loadMoreWrapper" class="hidden text-center pt-4 space-y-2">
+                            <p id="loadMoreRemainingText" class="text-xs text-slate-400"></p>
+                            <button id="btnLoadMore" class="px-6 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-semibold text-white transition">
+                                Muat Lebih Banyak Akun
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- ================= PANEL INSIGHTS, GRAFIK, & OLDEST FOLLOWERS ================= -->
+                    <div id="insightsPanel" class="hidden space-y-6">
+
+                        <!-- GRAFIK PERTUMBUHAN FOLLOWERS -->
+                        <div class="p-6 rounded-2xl bg-slate-900/70 border border-slate-800">
+                            <div class="mb-4">
+                                <h3 class="text-base sm:text-lg font-bold text-white">📈 Grafik Pertumbuhan Followers per Bulan</h3>
+                                <p class="text-xs text-slate-400">Berdasarkan waktu (timestamp) kapan akun-akun saat ini mulai mengikuti Anda</p>
+                            </div>
+                            <div class="h-72 w-full">
+                                <canvas id="growthChartCanvas"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- TOP 12 FIRST / OLDEST FOLLOWERS -->
+                        <div class="p-6 rounded-2xl bg-slate-900/70 border border-slate-800">
+                            <div class="mb-4">
+                                <h3 class="text-base sm:text-lg font-bold text-white">🏆 12 Followers Pertama & Terlama Anda</h3>
+                                <p class="text-xs text-slate-400">Akun yang paling awal mengikuti Anda dan masih setia menjadi followers hingga saat ini</p>
+                            </div>
+                            <div id="oldestFollowersList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                        </div>
+
+                        <!-- KATEGORI TAMBAHAN DARI FILE EXPORT INSTAGRAM -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="p-6 rounded-2xl bg-slate-900/70 border border-slate-800">
+                                <h3 class="text-base font-bold text-emerald-400 mb-1">💚 Daftar Close Friends</h3>
+                                <p class="text-xs text-slate-400 mb-4">Diambil dari file <code>close_friends.json</code></p>
+                                <div id="closeFriendsList" class="flex flex-wrap gap-2"></div>
+                            </div>
+
+                            <div class="p-6 rounded-2xl bg-slate-900/70 border border-slate-800">
+                                <h3 class="text-base font-bold text-rose-400 mb-1">🚫 Akun yang Diblokir / Dibatasi</h3>
+                                <p class="text-xs text-slate-400 mb-4">Diambil dari file <code>blocked_profiles.json</code> & <code>restricted_profiles.json</code></p>
+                                <div id="blockedUsersList" class="flex flex-wrap gap-2"></div>
+                            </div>
+
+                            <div class="p-6 rounded-2xl bg-slate-900/70 border border-slate-800">
+                                <h3 class="text-base font-bold text-amber-400 mb-1">👋 Baru Saja Anda Unfollow</h3>
+                                <p class="text-xs text-slate-400 mb-4">Diambil dari file <code>recently_unfollowed_profiles.json</code></p>
+                                <div id="recentlyUnfollowedList" class="flex flex-wrap gap-2"></div>
+                            </div>
+
+                            <div class="p-6 rounded-2xl bg-slate-900/70 border border-slate-800">
+                                <h3 class="text-base font-bold text-purple-400 mb-1">🙈 Disembunyikan dari Story / Permintaan Masuk</h3>
+                                <p class="text-xs text-slate-400 mb-4">Diambil dari <code>hide_story_from.json</code> & <code>follow_requests_you've_received.json</code></p>
+                                <div id="hideStoryAndReceivedList" class="flex flex-wrap gap-2"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+    </main>
+
+    <!-- ================= MODAL PANDUAN DOWNLOAD DATA INSTAGRAM ================= -->
+    <div id="guideModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-2xl w-full p-6 sm:p-8 max-h-[90vh] overflow-y-auto space-y-5 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+                <h3 class="text-lg sm:text-xl font-extrabold text-white">
+                    📖 Cara Download Data IG Agar Terbaca 100% Maksimal
+                </h3>
+                <button id="btnCloseGuide" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center font-bold">
+                    ✕
+                </button>
+            </div>
+
+            <div class="space-y-4 text-xs sm:text-sm text-slate-300 leading-relaxed">
+                <div class="p-4 rounded-xl bg-rose-950/40 border border-rose-500/40">
+                    <p class="font-bold text-rose-300 mb-1">⚠️ Mengapa Hasil Cek Kadang Tidak Lengkap / Tidak Maksimal?</p>
+                    <p>Biasanya terjadi karena 2 hal: (1) Saat mengunduh dari Instagram, bagian <strong>Rentang Tanggal</strong> masih terpilihkan <em>"Tahun lalu"</em> (bukan <strong>"Sepanjang Waktu / All Time"</strong>), atau (2) Hanya mengunggah 1 file (misal hanya <code>followers_1.json</code> tanpa <code>following.json</code>).</p>
+                </div>
+
+                <div class="p-4 rounded-xl bg-slate-950 border border-slate-800">
+                    <p class="font-bold text-pink-400 mb-1">Langkah 1: Buka Pusat Akun (Accounts Center)</p>
+                    <p>Buka Instagram → Masuk ke <strong>Profil</strong> → ketuk menu garis tiga (☰) di kanan atas → Pilih <strong>Pusat Akun (Accounts Center)</strong> → Pilih <strong>Informasi dan izin Anda</strong> → <strong>Unduh informasi Anda</strong>.</p>
+                </div>
+
+                <div class="p-4 rounded-xl bg-slate-950 border border-slate-800">
+                    <p class="font-bold text-pink-400 mb-1">Langkah 2: Pilih "Beberapa Informasi Anda" → "Pengikut dan Diikuti"</p>
+                    <p>Pilih <strong>Beberapa informasi Anda (Some of your information)</strong> → Gulir ke bagian Koneksi lalu centang <strong>Pengikut dan diikuti (Followers and following)</strong>.</p>
+                </div>
+
+                <div class="p-4 rounded-xl bg-amber-950/30 border border-amber-500/40">
+                    <p class="font-bold text-amber-300 mb-1">Langkah 3 (WAJIB): Pilih "Sepanjang Waktu" & Format "JSON"</p>
+                    <ul class="list-disc list-inside space-y-1 mt-1 text-slate-200">
+                        <li><strong>Rentang Tanggal (Date Range):</strong> Ubah dari <em>Tahun lalu</em> menjadi <strong>Sepanjang Waktu (All time)</strong> agar seluruh followers sejak awal akun dibuat ikut terdata!</li>
+                        <li><strong>Format:</strong> Pilih <strong>JSON</strong> (paling akurat dan cepat).</li>
+                    </ul>
+                </div>
+
+                <div class="p-4 rounded-xl bg-emerald-950/40 border border-emerald-500/30">
+                    <p class="font-bold text-emerald-300 mb-1">Langkah 4: Unggah File .ZIP atau Pilih Folder</p>
+                    <p>Setelah file selesai diunduh dari Instagram, Anda bisa langsung memilih file <strong>.ZIP</strong> tersebut tanpa diekstrak, atau jika sudah diekstrak, klik tombol <strong>"📁 Pilih Folder Ekstrak"</strong> agar seluruh file di dalamnya otomatis terbaca lengkap.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL KARTU INSTAGRAM WRAPPED (PNG GENERATOR) ================= -->
+    <div id="wrappedModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-4xl w-full max-h-[92vh] overflow-y-auto p-5 sm:p-6 shadow-2xl space-y-5">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <div>
+                    <h3 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
+                        <span>🏆</span>
+                        <span>Kartu Instagram Wrapped & Skor Kesehatan Akun</span>
+                    </h3>
+                    <p class="text-xs text-slate-400 mt-0.5">Ringkasan visual unik akun Instagram Anda — siap diunduh jadi gambar PNG!</p>
+                </div>
+                <button onclick="closeWrappedModal()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm">✕</button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+                <!-- Preview Canvas -->
+                <div class="md:col-span-6 flex justify-center">
+                    <canvas id="wrappedCanvas" width="1080" height="1350" class="w-full max-w-[340px] rounded-2xl border border-slate-700 shadow-2xl"></canvas>
+                </div>
+
+                <!-- Kontrol & Download -->
+                <div class="md:col-span-6 space-y-4">
+                    <div class="space-y-1.5">
+                        <label for="wrappedUsernameInput" class="text-xs font-bold text-slate-300">Username IG Anda (Opsional):</label>
+                        <input type="text" id="wrappedUsernameInput" placeholder="contoh: d.nursyaam" oninput="renderWrappedCanvas()"
+                               class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-pink-500" />
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <p class="text-xs font-bold text-slate-300">Pilih Tema Kartu:</p>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button type="button" onclick="setWrappedTheme('dark_neon')" data-wrapped-theme="dark_neon" class="wrapped-theme-btn px-3 py-2 rounded-xl bg-slate-950 border border-pink-500 text-xs font-bold text-white transition">
+                                🌌 Neon Dark
+                            </button>
+                            <button type="button" onclick="setWrappedTheme('ig_sunset')" data-wrapped-theme="ig_sunset" class="wrapped-theme-btn px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold text-slate-300 transition">
+                                🌅 IG Sunset
+                            </button>
+                            <button type="button" onclick="setWrappedTheme('clean_light')" data-wrapped-theme="clean_light" class="wrapped-theme-btn px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold text-slate-300 transition">
+                                ☁️ Clean White
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="wrappedSummaryInsights" class="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-2 text-xs text-slate-300 leading-relaxed"></div>
+
+                    <button onclick="downloadWrappedPng()" class="w-full py-3.5 rounded-xl bg-ig-gradient hover:opacity-95 text-white font-bold text-sm shadow-lg shadow-pink-500/25 transition flex items-center justify-center gap-2">
+                        <span>📥</span>
+                        <span>Download Kartu Gambar (.PNG)</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST CONTAINER -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="border-t border-slate-900 py-6 text-center text-xs text-slate-500">
+        <p>InstaTrack — 100% Client-Side Instagram Follower Analyzer. Privasi Terjamin, Tanpa Login.</p>
+    </footer>
+
+    <!-- App Scripts -->
+    <script src="js/storage.js"></script>
+    <script src="js/parser.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

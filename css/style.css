@@ -1,0 +1,310 @@
+/* Custom Styling for InstaTrack - Instagram Follower Analyzer */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --ig-gradient: linear-gradient(135deg, #833ab4 0%, #fd1d1d 50%, #fcb045 100%);
+    --ig-soft-gradient: linear-gradient(135deg, rgba(131, 58, 180, 0.12) 0%, rgba(253, 29, 29, 0.12) 50%, rgba(252, 176, 69, 0.12) 100%);
+}
+
+body {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    scroll-behavior: smooth;
+}
+
+.bg-ig-gradient {
+    background: var(--ig-gradient);
+}
+
+.text-ig-gradient {
+    background: var(--ig-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.border-ig-gradient {
+    position: relative;
+}
+
+/* Dropzone animation */
+.dropzone-active {
+    border-color: #ec4899 !important;
+    background: rgba(236, 72, 153, 0.08) !important;
+    transform: scale(1.01);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #0f172a;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #334155;
+    border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #475569;
+}
+
+/* Tab Active States */
+.tab-btn {
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.tab-btn.active {
+    background: var(--ig-gradient);
+    color: #ffffff;
+    box-shadow: 0 4px 15px -3px rgba(236, 72, 153, 0.4);
+    border-color: transparent;
+}
+
+/* User Card Hover */
+.user-card {
+    transition: all 0.2s ease;
+}
+
+.user-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(236, 72, 153, 0.4);
+}
+
+.user-card.unfollowed-done {
+    opacity: 0.55;
+    background: rgba(15, 23, 42, 0.4);
+}
+
+/* Pulse badge */
+@keyframes pulse-soft {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+}
+
+.animate-pulse-soft {
+    animation: pulse-soft 2s infinite ease-in-out;
+}
+
+/* =========================================================
+   MODE SIANG (LIGHT MODE) — Kontras Tinggi, Tegas & Nyaman
+   ========================================================= */
+body.light-mode {
+    background-color: #eef2f6 !important;
+    color: #0f172a !important;
+}
+
+body.light-mode header {
+    background-color: rgba(255, 255, 255, 0.96) !important;
+    border-color: #cbd5e1 !important;
+    box-shadow: 0 1px 6px rgba(15, 23, 42, 0.06);
+}
+
+body.light-mode footer {
+    background-color: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    color: #475569 !important;
+}
+
+/* Permukaan kartu & panel dengan garis kotak lebih tegas */
+body.light-mode .bg-slate-950,
+body.light-mode .bg-slate-950\/70,
+body.light-mode .bg-slate-950\/85,
+body.light-mode .bg-slate-950\/90 {
+    background-color: #f8fafc !important;
+}
+
+body.light-mode .bg-slate-900,
+body.light-mode .bg-slate-900\/40,
+body.light-mode .bg-slate-900\/50,
+body.light-mode .bg-slate-900\/60,
+body.light-mode .bg-slate-900\/70,
+body.light-mode .bg-slate-900\/75,
+body.light-mode .bg-slate-900\/80,
+body.light-mode .bg-slate-900\/85 {
+    background-color: #ffffff !important;
+    box-shadow: 0 2px 10px -2px rgba(15, 23, 42, 0.08);
+}
+
+body.light-mode .bg-slate-800,
+body.light-mode .bg-slate-800\/70,
+body.light-mode .bg-slate-800\/80,
+body.light-mode .bg-slate-800\/90 {
+    background-color: #ffffff !important;
+}
+
+body.light-mode .user-card {
+    background-color: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+}
+
+body.light-mode .user-card:hover {
+    border-color: #ec4899 !important;
+    box-shadow: 0 6px 16px -4px rgba(236, 72, 153, 0.2);
+}
+
+body.light-mode .bg-slate-700\/70 {
+    background-color: #e2e8f0 !important;
+    color: #0f172a !important;
+}
+
+body.light-mode .bg-slate-700\/70:hover {
+    background-color: #db2777 !important;
+    color: #ffffff !important;
+}
+
+/* Tombol & Badge berwarna di Mode Siang (kontras tinggi, mudah dibaca) */
+body.light-mode .bg-emerald-500\/15,
+body.light-mode .bg-emerald-500\/20 {
+    background-color: #d1fae5 !important;
+    border-color: #34d399 !important;
+}
+body.light-mode .bg-pink-500\/10,
+body.light-mode .bg-pink-500\/15,
+body.light-mode .bg-pink-500\/20 {
+    background-color: #fce7f3 !important;
+    border-color: #f472b6 !important;
+}
+body.light-mode .bg-rose-500\/20 {
+    background-color: #ffe4e6 !important;
+    border-color: #fda4af !important;
+}
+body.light-mode .bg-sky-500\/20 {
+    background-color: #e0f2fe !important;
+    border-color: #7dd3fc !important;
+}
+body.light-mode .bg-amber-500\/20 {
+    background-color: #fef3c7 !important;
+    border-color: #fbbf24 !important;
+}
+
+/* Stat Cards berwarna lembut dengan border jelas */
+body.light-mode .bg-rose-950\/30,
+body.light-mode .bg-rose-950\/50,
+body.light-mode .bg-rose-950\/70 {
+    background-color: #fff1f2 !important;
+    border-color: #fda4af !important;
+}
+body.light-mode .bg-sky-950\/25 {
+    background-color: #f0f9ff !important;
+    border-color: #7dd3fc !important;
+}
+body.light-mode .bg-emerald-950\/25 {
+    background-color: #ecfdf5 !important;
+    border-color: #6ee7b7 !important;
+}
+body.light-mode .bg-amber-950\/40 {
+    background-color: #fffbeb !important;
+    border-color: #fcd34d !important;
+}
+
+/* Border kotak-kotak lebih tegas di Mode Siang */
+body.light-mode .border-slate-800,
+body.light-mode .border-slate-800\/80,
+body.light-mode .border-slate-700,
+body.light-mode .border-slate-700\/70,
+body.light-mode .border-slate-700\/80,
+body.light-mode .border-slate-700\/60 {
+    border-color: #cbd5e1 !important;
+}
+
+/* Warna teks kontras tinggi di Mode Siang */
+body.light-mode .text-white {
+    color: #0f172a !important;
+}
+body.light-mode .text-slate-100,
+body.light-mode .text-slate-200 {
+    color: #0f172a !important;
+}
+body.light-mode .text-slate-300 {
+    color: #334155 !important;
+}
+body.light-mode .text-slate-400,
+body.light-mode .text-slate-500 {
+    color: #475569 !important;
+}
+body.light-mode .text-rose-200,
+body.light-mode .text-rose-300,
+body.light-mode .text-rose-400 {
+    color: #be123c !important;
+}
+body.light-mode .text-sky-200,
+body.light-mode .text-sky-300,
+body.light-mode .text-sky-400 {
+    color: #0369a1 !important;
+}
+body.light-mode .text-emerald-200,
+body.light-mode .text-emerald-300,
+body.light-mode .text-emerald-400 {
+    color: #047857 !important;
+}
+body.light-mode .text-amber-200,
+body.light-mode .text-amber-300,
+body.light-mode .text-amber-400 {
+    color: #b45309 !important;
+}
+body.light-mode .text-pink-100,
+body.light-mode .text-pink-200,
+body.light-mode .text-pink-300,
+body.light-mode .text-pink-400 {
+    color: #be185d !important;
+}
+
+/* Pertahankan teks putih pada elemen gradien & tab aktif */
+body.light-mode .bg-ig-gradient,
+body.light-mode .bg-ig-gradient *,
+body.light-mode .tab-btn.active,
+body.light-mode .tab-btn.active * {
+    color: #ffffff !important;
+}
+body.light-mode .bg-ig-gradient .bg-slate-900 {
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+}
+
+/* Badge di dalam tombol tab */
+body.light-mode .tab-btn:not(.active) {
+    background-color: #f8fafc !important;
+    border-color: #cbd5e1 !important;
+}
+body.light-mode .tab-btn:not(.active):hover {
+    background-color: #f1f5f9 !important;
+    border-color: #94a3b8 !important;
+}
+body.light-mode .tab-btn:not(.active) .bg-black\/30 {
+    background-color: #e2e8f0 !important;
+    color: #1e293b !important;
+}
+body.light-mode .tab-btn.active .bg-black\/30 {
+    background-color: rgba(0, 0, 0, 0.25) !important;
+    color: #ffffff !important;
+}
+
+/* Input & Select di Mode Siang */
+body.light-mode input[type="text"],
+body.light-mode input[type="number"],
+body.light-mode select {
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    border-color: #94a3b8 !important;
+}
+
+/* Scrollbar di Mode Siang */
+body.light-mode ::-webkit-scrollbar-track {
+    background: #e2e8f0;
+}
+body.light-mode ::-webkit-scrollbar-thumb {
+    background: #94a3b8;
+}
+body.light-mode ::-webkit-scrollbar-thumb:hover {
+    background: #64748b;
+}
+
+/* Kartu selesai unfollow di Mode Siang */
+body.light-mode .user-card.unfollowed-done {
+    background: #f1f5f9 !important;
+}
+
