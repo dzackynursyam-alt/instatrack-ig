@@ -232,10 +232,10 @@
                                 <h3 class="text-sm sm:text-base font-extrabold text-white uppercase tracking-wider">
                                     🎯 Menu Fitur Utama
                                 </h3>
-                                <p class="text-[11px] text-slate-400 mt-0.5">5 Fitur Deteksi & 1 Fitur Panduan</p>
+                                <p class="text-[11px] text-slate-400 mt-0.5">5 Deteksi, Panduan & Tentang Saya</p>
                             </div>
                             <span class="px-2.5 py-1 rounded-full bg-pink-500/15 border border-pink-500/30 text-pink-300 text-[11px] font-bold">
-                                6 Fitur
+                                7 Fitur
                             </span>
                         </div>
 
@@ -294,6 +294,15 @@
                                 </span>
                                 <span class="px-2 py-0.5 rounded-full bg-pink-500/20 text-[10px] text-pink-300">Info</span>
                             </button>
+
+                            <!-- 7. Tentang Saya (Bang Jek) -->
+                            <button data-tab="about_me" class="tab-btn w-full px-4 py-3 rounded-xl bg-slate-950 border border-amber-500/30 text-xs sm:text-sm font-bold text-amber-200 flex items-center justify-between gap-2 text-left">
+                                <span class="flex items-center gap-2.5">
+                                    <span>👤</span>
+                                    <span>7. Tentang Saya</span>
+                                </span>
+                                <span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-[10px] text-amber-300">Bang Jek</span>
+                            </button>
                         </div>
 
                         <!-- Menu Tambahan (Statistik & Whitelist) -->
@@ -316,6 +325,81 @@
 
                 <!-- KOLOM SEBELAH KANAN (8 KOLOM): ISI DARI FITUR YANG DIPILIH -->
                 <div class="lg:col-span-8 space-y-4">
+
+                    <!-- PANEL FITUR KE-7: TENTANG SAYA (BANG JEK) -->
+                    <div id="aboutMePanel" class="hidden p-6 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-6">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-5">
+                            <div class="flex items-center gap-4">
+                                <div class="w-16 h-16 rounded-2xl bg-ig-gradient p-[2.5px] shrink-0 shadow-lg shadow-pink-500/20">
+                                    <div class="w-full h-full bg-slate-900 rounded-[14px] flex items-center justify-center text-xl font-extrabold text-white">
+                                        BJ
+                                    </div>
+                                </div>
+                                <div>
+                                    <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[11px] font-bold mb-1">
+                                        Fitur Ke-7 • Tentang Pembuat
+                                    </span>
+                                    <h3 class="text-xl sm:text-2xl font-extrabold text-white">
+                                        Halo, Saya <span class="text-ig-gradient">Bang Jek</span> 👋
+                                    </h3>
+                                    <p class="text-xs sm:text-sm text-slate-400">Kreator & Pengembang InstaTrack</p>
+                                </div>
+                            </div>
+                            <a href="https://www.instagram.com/d.nursyaam" target="_blank" rel="noopener noreferrer"
+                               class="shrink-0 px-4 py-2.5 rounded-xl bg-ig-gradient hover:opacity-95 text-white text-xs sm:text-sm font-bold shadow-md shadow-pink-500/20 transition flex items-center justify-center gap-2">
+                                <span>📸</span>
+                                <span>Sapa di Instagram</span>
+                                <span>↗</span>
+                            </a>
+                        </div>
+
+                        <!-- Cerita Keresahan -->
+                        <div class="p-5 rounded-2xl bg-slate-950/90 border border-pink-500/30 space-y-3">
+                            <h4 class="font-bold text-pink-400 text-sm sm:text-base flex items-center gap-2">
+                                <span>💭</span>
+                                <span>Berangkat dari Keresahan: "Kok Tiba-Tiba Di-Unfollow Diam-Diam?"</span>
+                            </h4>
+                            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                                Website <strong>InstaTrack</strong> ini lahir dari keresahan sederhana yang pasti pernah kita semua rasakan: <strong>sering banget ada kawan atau kenalan yang diam-diam meng-<em>unfollow</em> akun Instagram kita</strong>, padahal di daftar <em>following</em> kita masih setia mengikuti mereka!
+                            </p>
+                            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                                Masalahnya, kalau mau cek manual satu per satu dari ratusan hingga ribuan akun jelas bikin pegal dan buang-buang waktu. Di sisi lain, pakai aplikasi cek <em>unfollowers</em> gratisan di luar sana sering kali mengharuskan kita <strong>login pakai password Instagram</strong>—yang ujung-ujungnya malah bikin akun rawan kena <em>banned</em>, terkunci, atau <em>phishing</em>.
+                            </p>
+                            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                                Karena itu, <strong>Bang Jek</strong> membangun <strong>InstaTrack</strong> sebagai solusi yang bersih, praktis, dan <strong>100% aman tanpa login</strong>. Cukup pakai file data JSON resmi dari Instagram, semua langsung terdeteksi secara transparan di <em>browser</em> Anda sendiri—mulai dari siapa yang tidak <em>follback</em>, siapa yang baru saja <em>unfollow</em> diam-diam, sampai bikin <strong>Kartu Wrapped</strong> skor kesehatan akun!
+                            </p>
+                        </div>
+
+                        <!-- 3 Nilai Utama -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                            <div class="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-1.5">
+                                <div class="text-xl">🔒</div>
+                                <h5 class="font-bold text-white text-xs sm:text-sm">100% Aman & Privat</h5>
+                                <p class="text-[11px] sm:text-xs text-slate-400 leading-relaxed">
+                                    Tanpa password & tanpa server pihak ketiga. Semua data diproses langsung di perangkat Anda.
+                                </p>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-1.5">
+                                <div class="text-xl">⚡</div>
+                                <h5 class="font-bold text-white text-xs sm:text-sm">Cepat & Jujur</h5>
+                                <p class="text-[11px] sm:text-xs text-slate-400 leading-relaxed">
+                                    Langsung tahu siapa yang diam-diam <em>unfollow</em> tanpa perlu repot cek manual satu per satu.
+                                </p>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-1.5">
+                                <div class="text-xl">🤝</div>
+                                <h5 class="font-bold text-white text-xs sm:text-sm">Dibuat untuk Semua</h5>
+                                <p class="text-[11px] sm:text-xs text-slate-400 leading-relaxed">
+                                    Gratis digunakan kapan saja. Semoga bermanfaat buat menjaga lingkaran pertemanan IG Anda tetap sehat!
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="pt-2 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+                            <span>Terima kasih sudah menggunakan <strong>InstaTrack</strong> 🙌</span>
+                            <span class="font-semibold text-pink-400">— Bang Jek</span>
+                        </div>
+                    </div>
 
                     <!-- PANEL FITUR KE-6: PANDUAN ARTI DARI 5 FITUR DETEKSI -->
                     <div id="featureGuidePanel" class="hidden p-6 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-5">

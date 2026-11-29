@@ -576,17 +576,26 @@ function switchTab(tabName) {
     const userListPanel = document.getElementById('userListContainerPanel');
     const insightsPanel = document.getElementById('insightsPanel');
     const featureGuidePanel = document.getElementById('featureGuidePanel');
+    const aboutMePanel = document.getElementById('aboutMePanel');
     const historyControls = document.getElementById('historyComparisonBanner');
     const notFollbackFilters = document.getElementById('notFollbackQuickFilters');
 
-    if (tabName === 'feature_guide') {
+    if (tabName === 'about_me') {
         if (userListPanel) userListPanel.classList.add('hidden');
         if (insightsPanel) insightsPanel.classList.add('hidden');
+        if (featureGuidePanel) featureGuidePanel.classList.add('hidden');
+        if (historyControls) historyControls.classList.add('hidden');
+        if (aboutMePanel) aboutMePanel.classList.remove('hidden');
+    } else if (tabName === 'feature_guide') {
+        if (userListPanel) userListPanel.classList.add('hidden');
+        if (insightsPanel) insightsPanel.classList.add('hidden');
+        if (aboutMePanel) aboutMePanel.classList.add('hidden');
         if (historyControls) historyControls.classList.add('hidden');
         if (featureGuidePanel) featureGuidePanel.classList.remove('hidden');
     } else if (tabName === 'insights') {
         if (userListPanel) userListPanel.classList.add('hidden');
         if (featureGuidePanel) featureGuidePanel.classList.add('hidden');
+        if (aboutMePanel) aboutMePanel.classList.add('hidden');
         if (insightsPanel) insightsPanel.classList.remove('hidden');
         if (historyControls) historyControls.classList.add('hidden');
         renderInsightsTab();
@@ -594,6 +603,7 @@ function switchTab(tabName) {
         if (userListPanel) userListPanel.classList.remove('hidden');
         if (insightsPanel) insightsPanel.classList.add('hidden');
         if (featureGuidePanel) featureGuidePanel.classList.add('hidden');
+        if (aboutMePanel) aboutMePanel.classList.add('hidden');
 
         // Tampilkan filter khusus di tab Tidak Follback
         if (notFollbackFilters) {
